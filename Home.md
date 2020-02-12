@@ -63,7 +63,7 @@ ReactiveCocoa结合了几种编程风格：
 
 ***
 
-* RACSignal :信号
+> * RACSignal :信号
 学习框架首要之处:个人认为先要搞清楚框架中常用的类，在RAC中最核心的类RACSiganl
 *	`RACSiganl简单使用:`
 ```
