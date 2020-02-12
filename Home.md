@@ -489,3 +489,6 @@ RAC中的集合类，用于代替NSArray,NSDictionary,可以使用它来快速�
 
 * RACEvent: 把数据包装成信号事件(signal event)。它主要通过RACSignal的-materialize来使用。
 
+
+### 6.ReactiveCocoa开发中常见用法。
+
