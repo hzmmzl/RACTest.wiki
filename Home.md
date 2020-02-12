@@ -64,7 +64,7 @@ ReactiveCocoa结合了几种编程风格：
 
  * RACSignal :信号
 学习框架首要之处:个人认为先要搞清楚框架中常用的类，在RAC中最核心的类RACSiganl
-***	`RACSiganl简单使用:`**
+*	`RACSiganl简单使用:`
 ```
     // RACSignal使用步骤：
     // 1.创建信号 + (RACSignal *)createSignal:(RACDisposable * (^)(id<RACSubscriber> subscriber))didSubscribe
@@ -109,11 +109,11 @@ ReactiveCocoa结合了几种编程风格：
     }];
 
 ```
-
-*** RACSubscriber :订阅者 **
+ 
+* RACSubscriber :订阅者 
 用于发送信号，这是一个协议，不是一个类，只要遵守这个协议，并且实现方法才能成为订阅者。通过create创建的信号，都有一个订阅者，帮助他发送数据。
 
-*** RACDisposable :**用于取消订阅或者清理资源，当信号发送完成或者发送错误的时候，就会自动触发它。
+* RACDisposable :用于取消订阅或者清理资源，当信号发送完成或者发送错误的时候，就会自动触发它。
 ```
     // 1.创建信号
     RACSignal *signal = [RACSignal createSignal:^RACDisposable *(id<RACSubscriber> subscriber) {
