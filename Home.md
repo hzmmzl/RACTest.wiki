@@ -113,7 +113,7 @@ ReactiveCocoa结合了几种编程风格：
 * RACSubscriber :订阅者 
 用于发送信号，这是一个协议，不是一个类，只要遵守这个协议，并且实现方法才能成为订阅者。通过create创建的信号，都有一个订阅者，帮助他发送数据。
 
-* RACDisposable :用于取消订阅或者清理资源，当信号发送完成或者发送错误的时候，就会自动触发它。
+* RACDisposable :用于取消订阅或者清理资源，当信号发送完成或者发送错误的时候，就会自动触发它。也可以手动取消
 ```
     // 1.创建信号
     RACSignal *signal = [RACSignal createSignal:^RACDisposable *(id<RACSubscriber> subscriber) {
@@ -138,11 +138,137 @@ ReactiveCocoa结合了几种编程风格：
     // 取消订阅
     [disposable dispose];
 ``` 
+* RACSubject :信号提供者，自己可以充当信号，又能发送信号。
+*	`使用场景`:通常用来代替代理 感觉有点像block呢 
+
+* RACReplaySubject :重复提供信号类，RACSubject的子类。
+
+*   `RACReplaySubject`与`RACSubject`区别:
+    *   RACReplaySubject可以先发送信号，在订阅信号，RACSubject就不可以。
+*	`使用场景一`:如果一个信号每被订阅一次，就需要把之前的值重复发送一遍，使用重复提供信号类。
+*	`使用场景二`:可以设置capacity数量来限制缓存的value的数量,即只缓充最新的几个值。
+
+*	`RACSubject和RACReplaySubject简单使用:`
+
+```
+    // RACSubject使用步骤
+    // 1.创建信号 [RACSubject subject]，跟RACSiganl不一样，创建信号时没有block。
+    // 2.订阅信号 - (RACDisposable *)subscribeNext:(void (^)(id x))nextBlock
+    // 3.发送信号 sendNext:(id)value
+
+    // RACSubject:底层实现和RACSignal不一样。
+    // 1.调用subscribeNext订阅信号，只是把订阅者保存起来，并且订阅者的nextBlock已经赋值了。
+    // 2.调用sendNext发送信号，遍历刚刚保存的所有订阅者，一个一个调用订阅者的nextBlock。
+
+    // 1.创建信号
+    RACSubject *subject = [RACSubject subject];
+
+    // 2.订阅信号
+    [subject subscribeNext:^(id x) {
+        // block调用时刻：当信号发出新值，就会调用.
+        NSLog(@"第一个订阅者%@",x);
+    }];
+    [subject subscribeNext:^(id x) {
+        // block调用时刻：当信号发出新值，就会调用.
+        NSLog(@"第二个订阅者%@",x);
+    }];
+
+    // 3.发送信号
+    [subject sendNext:@"1"];
+
+
+    // RACReplaySubject使用步骤:
+    // 1.创建信号 [RACSubject subject]，跟RACSiganl不一样，创建信号时没有block。
+    // 2.可以先订阅信号，也可以先发送信号。
+    // 2.1 订阅信号 - (RACDisposable *)subscribeNext:(void (^)(id x))nextBlock
+    // 2.2 发送信号 sendNext:(id)value
+
+    // RACReplaySubject:底层实现和RACSubject不一样。
+    // 1.调用sendNext发送信号，把值保存起来，然后遍历刚刚保存的所有订阅者，一个一个调用订阅者的nextBlock。
+    // 2.调用subscribeNext订阅信号，遍历保存的所有值，一个一个调用订阅者的nextBlock
+
+    // 如果想当一个信号被订阅，就重复播放之前所有值，需要先发送信号，在订阅信号。
+    // 也就是先保存值，在订阅值。
+
+    // 1.创建信号
+    RACReplaySubject *replaySubject = [RACReplaySubject subject];
+
+    // 2.发送信号
+    [replaySubject sendNext:@1];
+    [replaySubject sendNext:@2];
+
+    // 3.订阅信号
+    [replaySubject subscribeNext:^(id x) {
+
+        NSLog(@"第一个订阅者接收到的数据%@",x);  // 执行2次分别输出1，2
+    }];
+
+    // 订阅信号
+    [replaySubject subscribeNext:^(id x) {
+
+        NSLog(@"第二个订阅者接收到的数据%@",x);  // 执行2次分别输出1，2
+    }];
+
+```
+
+*	`RACSubject替换代理`
+
+```
+	// 需求:
+	// 1.给当前控制器添加一个按钮，modal到另一个控制器界面
+	// 2.另一个控制器view中有个按钮，点击按钮，通知当前控制器
+
+步骤一：在第二个控制器.h，添加一个RACSubject代替代理。
+@interface TwoViewController : UIViewController
+
+@property (nonatomic, strong) RACSubject *delegateSignal;
+
+@end
+
+步骤二：监听第二个控制器按钮点击
+@implementation TwoViewController
+- (IBAction)notice:(id)sender {
+    // 通知第一个控制器，告诉它，按钮被点了
+
+     // 通知代理
+    if (self.delegateSignal) {
+        [self.delegateSignal sendNext:nil];
+    }
+}
+@end
+
+步骤三：在第一个控制器中，监听跳转按钮，给第二个控制器的代理信号赋值，并且监听.
+
+@implementation OneViewController
+- (IBAction)btnClick:(id)sender {
+
+    // 创建第二个控制器
+    TwoViewController *twoVc = [[TwoViewController alloc] init];
+
+    // 设置代理信号
+    twoVc.delegateSignal = [RACSubject subject];
+
+    // 订阅代理信号
+    [twoVc.delegateSignal subscribeNext:^(id x) {
+
+        NSLog(@"点击了通知按钮");
+    }];
+
+    // 跳转到第二个控制器
+    [self presentViewController:twoVc animated:YES completion:nil];
+
+}
+@end
+
+怎么看着有点像block呢 。。。。。。。。。。
+
+```
 
 * RACMulticastConnection :
 用于当一个信号，被多次订阅时，为了保证创建信号时，避免多次调用创建信号中的block，造成副作用，可以使用这个类处理。
 `使用注意`:RACMulticastConnection通过RACSignal的-publish或者-muticast:方法创建.
 `RACMulticastConnection简单使用`:
+
  
 ```
     // RACMulticastConnection使用步骤:
