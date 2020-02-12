@@ -137,4 +137,132 @@ ReactiveCocoa结合了几种编程风格：
     }];
     // 取消订阅
     [disposable dispose];
-```  
+``` 
+
+* RACMulticastConnection :
+用于当一个信号，被多次订阅时，为了保证创建信号时，避免多次调用创建信号中的block，造成副作用，可以使用这个类处理。
+`使用注意`:RACMulticastConnection通过RACSignal的-publish或者-muticast:方法创建.
+`RACMulticastConnection简单使用`:
+ 
+```
+    // RACMulticastConnection使用步骤:
+    // 1.创建信号 + (RACSignal *)createSignal:(RACDisposable * (^)(id<RACSubscriber> subscriber))didSubscribe
+    // 2.创建连接 RACMulticastConnection *connect = [signal publish];
+    // 3.订阅信号,注意：订阅的不在是之前的信号，而是连接的信号。 [connect.signal subscribeNext:nextBlock]
+    // 4.连接 [connect connect]
+
+    // RACMulticastConnection底层原理:
+    // 1.创建connect，connect.sourceSignal -> RACSignal(原始信号)  connect.signal -> RACSubject
+    // 2.订阅connect.signal，会调用RACSubject的subscribeNext，创建订阅者，而且把订阅者保存起来，不会执行block。
+    // 3.[connect connect]内部会订阅RACSignal(原始信号)，并且订阅者是RACSubject
+    // 3.1.订阅原始信号，就会调用原始信号中的didSubscribe
+    // 3.2 didSubscribe，拿到订阅者调用sendNext，其实是调用RACSubject的sendNext
+    // 4.RACSubject的sendNext,会遍历RACSubject所有订阅者发送信号。
+    // 4.1 因为刚刚第二步，都是在订阅RACSubject，因此会拿到第二步所有的订阅者，调用他们的nextBlock
+
+
+    // 需求：假设在一个信号中发送请求，每次订阅一次都会发送请求，这样就会导致多次请求。
+    // 解决：使用RACMulticastConnection就能解决.
+
+    // 1.创建请求信号
+   RACSignal *signal = [RACSignal createSignal:^RACDisposable *(id<RACSubscriber> subscriber) {
+        //发送请求
+        return nil;
+    }];
+
+    // 2.订阅信号
+    [signal subscribeNext:^(id x) { // 第一次订阅
+       //接收数据
+    }];
+
+    [signal subscribeNext:^(id x) { // 第二次订阅
+       //接收数据
+    }];
+
+    // 3.运行结果，会执行两遍发送请求，也就是每次订阅都会发送一次请求
+
+
+    // RACMulticastConnection:解决重复请求问题
+    // 1.创建信号
+    RACSignal *signal = [RACSignal createSignal:^RACDisposable *(id<RACSubscriber> subscriber) {
+        //发送请求
+        [subscriber sendNext:@1];
+        return nil;
+    }];
+
+    // 2.创建连接
+    RACMulticastConnection *connect = [signal publish];
+
+    // 3.订阅信号，
+    // 注意：订阅信号，也不能激活信号，只是保存订阅者到数组，必须通过连接,当调用连接，就会一次性调用所有订阅者的sendNext:
+    [connect.signal subscribeNext:^(id x) {
+        //订阅信号1
+    }];
+
+    [connect.signal subscribeNext:^(id x) {
+        //订阅信号2
+    }];
+
+    // 4.连接,激活信号
+    [connect connect];
+
+```
+> 集合类
+* RACTuple :元组类
+类似NSArray
+
+* RACSequence :元组类
+RAC中的集合类，用于代替NSArray,NSDictionary,可以使用它来快速遍历数组和字典。
+
+**RACSequence和RACTuple简单使用**
+
+```
+    // 1.遍历数组
+    NSArray *numbers = @[@1,@2,@3,@4];
+
+    // 第一步: 把数组转换成集合RACSequence numbers.rac_sequence
+    // 第二步: 把集合RACSequence转换RACSignal信号类,numbers.rac_sequence.signal
+    // 第三步: 订阅信号，激活信号，会自动把集合中的所有值，遍历出来。
+    [numbers.rac_sequence.signal subscribeNext:^(id x) {
+        NSLog(@"%@",x); // 1,2,3,4
+    }];
+
+
+    // 2.遍历字典,遍历出来的键值对会包装成RACTuple(元组对象)
+    NSDictionary *dic = @{@"name":@"mzl",@"age":@18};
+    [dic.rac_sequence.signal subscribeNext:^(RACTuple *x) {
+
+        // 解包元组，会把元组的值，按顺序给参数里面的变量赋值
+        RACTupleUnpack(NSString *key,NSString *value) = x;
+
+        // 相当于以下写法
+//        NSString *key = x[0];
+//        NSString *value = x[1];
+
+        NSLog(@"%@ %@",key,value);
+
+    }];
+
+
+    // 3.字典转模型
+  
+    // rac_sequence注意点：调用subscribeNext，并不会马上执行nextBlock，而是会等一会。
+    [dictArr.rac_sequence.signal subscribeNext:^(id x) {
+        // 运用RAC遍历字典，x：字典
+
+        Item *item = [Item modelWithDict:x];
+        [array addObject:item];
+    }];
+
+    // RAC高级写法:
+    // map:映射的意思，目的：把原始值value映射成一个新值
+    // array: 把集合转换成数组
+    // 底层实现：当信号被订阅，会遍历集合中的原始值，映射成新值，并且保存到新的数组里。
+    NSArray *flags = [[dictArr.rac_sequence map:^id(id value) {
+
+        return [Item modelWithDict:value];
+
+    }] array];
+
+```
+
