@@ -50,16 +50,21 @@ ReactiveCocoa结合了几种编程风格：
 
 **### 6.ReactiveCocoa常见类。**
 
+* RACSiganl
+* RACSubscriber
+* RACDisposable
 * RACSubject
-* RACSequence
-* RACMulticastConnection
+* RACReplaySubject
 * RACCommand
-* RAC常用宏
-* RAC-bind
-* RAC-过滤
-* RAC-映射
-* RAC-组合
+* RACMulticastConnection
+* RACScheduler
+* RACUnit
+* RACEvent
 
+集合类
+
+* RACTuple
+* RACSequence
 ***
 
  * RACSignal :信号
@@ -424,12 +429,18 @@ ReactiveCocoa结合了几种编程风格：
     [connect connect];
 
 ```
+
+* RACScheduler :RAC中的队列，用GCD封装的。
+
+* RACUnit :表⽰stream不包含有意义的值,也就是看到这个，可以直接理解为nil.
+
+* RACEvent: 把数据包装成信号事件(signal event)。它主要通过RACSignal的-materialize来使用。
+
 > 集合类
 * RACTuple :元组类
 类似NSArray
 
-* RACSequence :元组类
-RAC中的集合类，用于代替NSArray,NSDictionary,可以使用它来快速遍历数组和字典。
+* RACSequence :RAC中的集合类，用于代替NSArray,NSDictionary,可以使用它来快速遍历数组和字典。
 
 **RACSequence和RACTuple简单使用**
 
@@ -482,12 +493,6 @@ RAC中的集合类，用于代替NSArray,NSDictionary,可以使用它来快速�
     }] array];
 
 ```
-
-* RACScheduler :RAC中的队列，用GCD封装的。
-
-* RACUnit :表⽰stream不包含有意义的值,也就是看到这个，可以直接理解为nil.
-
-* RACEvent: 把数据包装成信号事件(signal event)。它主要通过RACSignal的-materialize来使用。
 
 
 ### 6.ReactiveCocoa开发中常见用法。
