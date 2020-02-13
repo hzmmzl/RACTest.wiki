@@ -496,6 +496,84 @@ ReactiveCocoa结合了几种编程风格：
 
 
 ### 6.ReactiveCocoa开发中常见用法。
-*	6.1   rac_signalForSelector：替代代理。
+*	6.1   **rac_signalForSelector**：替代代理。
+
+```
+@interface TestDelegateView ()
+@property (nonatomic,strong) UIButton *btn;
+
+@end
+
+@implementation TestDelegateView
+
+- (instancetype)initWithFrame:(CGRect)frame {
+    if (self = [super initWithFrame:frame]) {
+        [self addSubview:self.btn];
+        self.btn.frame = CGRectMake(0, 0, 300, 50);
+    }
+    return self;
+}
+
+- (UIButton *)btn {
+    if (!_btn) {
+        _btn = [[UIButton alloc] init];
+        [_btn addTarget:self action:@selector(btnClicked) forControlEvents:(UIControlEventTouchUpInside)];
+    }
+    return _btn;
+}
+
+- (void)btnClicked {
+    
+}
+
+使用：
+- (TestDelegateView *)deleView {
+    if (!_deleView) {
+        _deleView = [[TestDelegateView alloc] init];
+        [[_deleView rac_signalForSelector:@selector(btnClicked)] subscribeNext:^(RACTuple * _Nullable x) {
+            NSLog(@"@@@@@@@@");
+        }];
+    }
+    return _deleView;
+}
+
+使用注意：
+1、不暴露btnClicked方法有警告⚠️，但不会闪退
+
+```
+
+*	6.2   **RACSubject**：替代代理。
+```
+@interface WYView : UIView
+@property (nonatomic, strong) RACSubject *subject;
+@end
+
+@implementation WYView
+- (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event
+{
+    [_subject sendNext:@"WYView"];
+}
+@end
 
 
+// 调用
+@implementation ViewController
+
+- (void)viewDidLoad {
+    [super viewDidLoad];
+
+    WYView *aView = [WYView new];
+    aView.backgroundColor = [UIColor blueColor];
+    aView.frame = CGRectMake(100, 100, 200, 200);
+    [self.view addSubview:aView];
+
+    RACSubject *subject = [RACSubject subject];
+    [subject subscribeNext:^(id  _Nullable x) {
+        // 订阅 代码
+    }];
+    aView.subject = subject;
+}
+@end
+
+
+```
