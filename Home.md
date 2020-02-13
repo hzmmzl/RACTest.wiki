@@ -319,8 +319,6 @@ ReactiveCocoa结合了几种编程风格：
 
     }];
 
-    // 强引用命令，不要被销毁，否则接收不到数据
-    _conmmand = command;
 
 
     // 3.执行命令
@@ -575,5 +573,83 @@ ReactiveCocoa结合了几种编程风格：
 }
 @end
 
+
+```
+
+
+
+*	6.3 **代替KVO :**
+
+*	`rac_valuesAndChangesForKeyPath`：用于监听某个对象的属性改变。
+使用方法：
+//    self.deleView rac_valuesForKeyPath:<#(nonnull NSString *)#> observer:<#(NSObject * _Nonnull __weak)#>
+//    self.deleView rac_valuesAndChangesForKeyPath:<#(nonnull NSString *)#> options:<#(NSKeyValueObservingOptions)#> observer:<#(NSObject * _Nonnull __weak)#>
+```
+    // 把监听redV的center属性改变转换成信号，只要值改变就会发送信号也可监听model中某个属性
+    // observer:可以传入nil
+    [[redV rac_valuesAndChangesForKeyPath:@"center" options:NSKeyValueObservingOptionNew observer:nil] subscribeNext:^(id x) {
+
+        NSLog(@"%@",x);
+
+    }];
+*	
+```
+
+
+
+*	6.4 **监听事件 :**
+
+```
+[[_btn rac_signalForControlEvents:UIControlEventTouchUpInside] subscribeNext:^(id x) {
+        
+        NSLog(@"按钮被点击%@",x);
+    }];
+```
+
+*	6.5 **代替通知 :**
+
+```
+[[[NSNotificationCenter defaultCenter] rac_addObserverForName:UIKeyboardWillShowNotification object:nil] subscribeNext:^(id x) {
+        NSLog(@"键盘弹出");
+    }];
+```
+
+其他使用
+
+*	6.6 **rac_textSignal监听输入框文字改变 :**
+
+```
+[_textField.rac_textSignal subscribeNext:^(id x) {
+
+       NSLog(@"文字改变了%@",x);
+   }];
+
+```
+*	6.7 **rac_liftSelector :**相当于多线程组
+当需要请求多个数据，在所有数据请求完成之后才进行更新UI或者类似的事情的时候，可以用rac_liftSelector
+```
+    RACSignal *request1 = [RACSignal createSignal:^RACDisposable *(id<RACSubscriber> subscriber) {
+
+        // 发送请求1
+        [subscriber sendNext:@"发送请求1"];
+        return nil;
+    }];
+
+    RACSignal *request2 = [RACSignal createSignal:^RACDisposable *(id<RACSubscriber> subscriber) {
+        // 发送请求2
+        [subscriber sendNext:@"发送请求2"];
+        return nil;
+    }];
+
+    // 请求1和请求2都完毕的时候刷新UI。
+    // 使用注意：几个信号，参数一的方法就几个参数，每个参数对应信号发出的数据。
+    [self rac_liftSelector:@selector(updateUIWithR1:r2:) withSignalsFromArray:@[request1,request2]];
+
+// 更新UI
+// data1是request1返回数据，data2是request2返回数据
+- (void)updateUIWithR1:(id)data1 r2:(id)data2
+{
+    NSLog(@"更新UI%@  %@",data1,data2);
+}
 
 ```
