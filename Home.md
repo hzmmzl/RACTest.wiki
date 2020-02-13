@@ -48,7 +48,7 @@ ReactiveCocoa结合了几种编程风格：
 以后使用RAC解决问题，就不需要考虑调用顺序，直接考虑结果，把每一次操作都写成一系列嵌套的方法中，使代码高聚合，方便管理。
 
 
-**### 6.ReactiveCocoa常见类。**
+### 5.ReactiveCocoa常见类。
 
 * RACSiganl
 * RACSubscriber
@@ -496,4 +496,6 @@ ReactiveCocoa结合了几种编程风格：
 
 
 ### 6.ReactiveCocoa开发中常见用法。
+*	6.1**rac_signalForSelector**：替代代理。
+
 
