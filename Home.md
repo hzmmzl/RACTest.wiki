@@ -496,6 +496,6 @@ ReactiveCocoa结合了几种编程风格：
 
 
 ### 6.ReactiveCocoa开发中常见用法。
-*	6.1**rac_signalForSelector**：替代代理。
+*	6.1   rac_signalForSelector：替代代理。
 
 
