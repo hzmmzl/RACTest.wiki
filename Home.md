@@ -494,6 +494,16 @@ ReactiveCocoa结合了几种编程风格：
 
 
 ### 6.ReactiveCocoa开发中常见用法。
+
+汇总
+* rac_signalForSelector : 代替代理
+* rac_valuesAndChangesForKeyPath: KVO
+* rac_signalForControlEvents:监听事件
+* rac_addObserverForName 代替通知
+* rac_textSignal：监听文本框文字改变
+* rac_liftSelector:withSignalsFromArray:Signals:当传入的Signals(信号数组)，每一个signal都至少sendNext过一次，就会去触发第一个selector参数的方法。
+
+
 *	6.1   **rac_signalForSelector**：替代代理。
 
 ```
@@ -651,5 +661,72 @@ ReactiveCocoa结合了几种编程风格：
 {
     NSLog(@"更新UI%@  %@",data1,data2);
 }
+
+```
+
+
+### 7.ReactiveCocoa常见宏。
+
+7.1 `RAC(TARGET, [KEYPATH, [NIL_VALUE]])`:用于给某个对象的某个属性绑定。
+
+`基本用法`
+
+```
+	// 只要文本框文字改变，就会修改label的文字
+    RAC(self.labelView,text) = _textField.rac_textSignal;
+同
+//    [self.textField.rac_textSignal subscribeNext:^(id x) {
+
+//        self.label.text = x;
+
+//    }];
+
+作者：NextStepPeng
+链接：https://www.jianshu.com/p/6ce364bfb634
+来源：简书
+著作权归作者所有。商业转载请联系作者获得授权，非商业转载请注明出处。
+```
+
+7.2 `RACObserve(self, title) `:监听某个对象的某个属性,返回的是信号。
+
+`基本用法`
+
+```
+[RACObserve(self.view, center) subscribeNext:^(id x) {
+
+        NSLog(@"%@",x);
+    }];
+
+```
+
+7.3  `@weakify(Obj)和@strongify(Obj)`,一般两个都是配套使用,解决循环引用问题.
+
+7.4 `RACTuplePack`：把数据包装成RACTuple（元组类）
+
+`基本用法`
+```
+	// 把参数中的数据包装成元组
+    RACTuple *tuple = RACTuplePack(@10,@20);
+```
+
+
+7.5 `RACTupleUnpack`：把RACTuple（元组类）解包成对应的数据。
+
+`基本用法`
+```
+	// 把参数中的数据包装成元组
+    RACTuple *tuple = RACTuplePack(@"xmg",@20);
+
+    // 解包元组，会把元组的值，按顺序给参数里面的变量赋值
+    // name = @"xmg" age = @20
+    RACTupleUnpack(NSString *name,NSNumber *age) = tuple;
+```
+
+7.6  `RACChannelTo`：用于双向绑定的一个终端
+注意只能完成基于kvo的相互绑定
+如果是是UITextView或者UITextView就不能实现双向绑定
+```
+     RACChannelTo(self, name) = RACChannelTo(self.model, name);
+// 这是一个双向绑定，self.name和self.model.name任何一个改变，另外一个也会改变。第三个参数是默认值，出现nil就用这个来代替。有了它，model和ViewModel就可以双向同步。
 
 ```
