@@ -715,10 +715,10 @@ ReactiveCocoa结合了几种编程风格：
 `基本用法`
 ```
 	// 把参数中的数据包装成元组
-    RACTuple *tuple = RACTuplePack(@"xmg",@20);
+    RACTuple *tuple = RACTuplePack(@"jhf",@20);
 
     // 解包元组，会把元组的值，按顺序给参数里面的变量赋值
-    // name = @"xmg" age = @20
+    // name = @"jhf" age = @20
     RACTupleUnpack(NSString *name,NSNumber *age) = tuple;
 ```
 
