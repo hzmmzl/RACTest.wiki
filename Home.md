@@ -757,3 +757,38 @@ ReactiveCocoa结合了几种编程风格：
 * retry重试 ：只要失败，就会重新执行创建信号中的block,直到成功.
 * replay重放：当一个信号被多次订阅,反复播放内容
 * throttle节流:当某个信号发送比较频繁时，可以使用节流，在某一段时间不发送信号内容，过了一段时间获取信号的最新内容发出。
+
+    // 1.map 把源信号的值映射成一个新的值
+    RACSubject *mapSignal = [RACSubject subject];
+    [[mapSignal map:^id _Nullable(id  _Nullable value) {
+        return [NSString stringWithFormat:@"map：%@",value];
+    }] subscribeNext:^(id  _Nullable x) {
+        NSLog(@"map:%@",x);
+    }];
+    [mapSignal sendNext:@"abc"];
+    
+    
+    // 2.filtermap
+    RACSubject *signalOfsignals = [RACSubject subject];
+    RACSubject *signal = [RACSubject subject];
+
+    [[signalOfsignals flattenMap:^__kindof RACSignal * _Nullable(id  _Nullable value) {
+        return value;
+    }] subscribeNext:^(id x) {
+            // 只有signalOfsignals的signal发出信号才会调用
+            NSLog(@"%@aaa",x); // 1
+    }];
+    
+    // 信号的信号发送信号
+    [signalOfsignals sendNext:signal];
+    // 信号发送内容
+    [signal sendNext:@1];
+
+    * FlatternMap和Map的区别
+    * 1.FlatternMap中的Block返回信号。
+    * 2.Map中的Block返回对象。
+    * 3.开发中，如果信号发出的值不是信号，映射一般使用Map
+    * 4.开发中，如果信号发出的值是信号，映射一般使用FlatternMap
+
+
+```
