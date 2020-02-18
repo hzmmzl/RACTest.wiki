@@ -758,6 +758,7 @@ ReactiveCocoa结合了几种编程风格：
 * replay重放：当一个信号被多次订阅,反复播放内容
 * throttle节流:当某个信号发送比较频繁时，可以使用节流，在某一段时间不发送信号内容，过了一段时间获取信号的最新内容发出。
 
+```
     // 1.map 把源信号的值映射成一个新的值
     RACSubject *mapSignal = [RACSubject subject];
     [[mapSignal map:^id _Nullable(id  _Nullable value) {
