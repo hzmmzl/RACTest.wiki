@@ -811,4 +811,42 @@ ReactiveCocoa结合了几种编程风格：
     *  注意：
     订阅拼接的信号，不需要单独订阅signalA，signalB,内部会自动订阅。第一个信号必须发送完成，第二个信号才会被激活
 
+
+    // 4. then
+  // 功能和const相似
+    [[signal then:^RACSignal * _Nonnull{
+        return signalB;
+    }] subscribeNext:^(id  _Nullable x) {
+        
+    }];
+
+    // 5. merge
+    [[signalA merge:signalB] subscribeNext:^(id  _Nullable x) {
+        // 任意一个信号发送内容都会来这个block
+    }];
+
+    // 6.zipWith
+    // 压缩成一个信号
+    // zipWith:当一个界面多个请求的时候,要等所有请求完成才能更新UI
+    // zipWith:等所有信号都发送内容的时候才会调用
+    RACSignal *zipSignal = [[signalA zipWith:signalB] subscribeNext:^(id  _Nullable x) {
+        
+    }];
+
+// 7.combineLatest,reduce
+    RACSignal *comineSiganl = [RACSignal combineLatest:@[self.textField.rac_textSignal,self.passwordtextField.rac_textSignal] reduce:^id(NSString *account,NSString *pwd){
+        // block:只要源信号发送内容就会调用,组合成新一个值
+        NSLog(@"%@ %@",account,pwd);
+        // 聚合的值就是组合信号的内容
+        
+        return @(account.length && pwd.length);
+    }];
+    
+    // 订阅组合信号
+    //    [comineSiganl subscribeNext:^(id x) {
+    //        _loginBtn.enabled = [x boolValue];
+    //    }];
+    
+    RAC(self.loginBtn,enabled) = comineSiganl;
+
 ```
