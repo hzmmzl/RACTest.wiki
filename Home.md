@@ -759,7 +759,7 @@ ReactiveCocoa结合了几种编程风格：
 * throttle节流:当某个信号发送比较频繁时，可以使用节流，在某一段时间不发送信号内容，过了一段时间获取信号的最新内容发出。
 
 ```
-    // 1.map 把源信号的值映射成一个新的值
+**     1.map 把源信号的值映射成一个新的值**
     RACSubject *mapSignal = [RACSubject subject];
     [[mapSignal map:^id _Nullable(id  _Nullable value) {
         return [NSString stringWithFormat:@"map：%@",value];
@@ -769,7 +769,7 @@ ReactiveCocoa结合了几种编程风格：
     [mapSignal sendNext:@"abc"];
     
     
-    // 2.filtermap
+**     2.filtermap**
     RACSubject *signalOfsignals = [RACSubject subject];
     RACSubject *signal = [RACSubject subject];
 
@@ -791,5 +791,24 @@ ReactiveCocoa结合了几种编程风格：
     * 3.开发中，如果信号发出的值不是信号，映射一般使用Map
     * 4.开发中，如果信号发出的值是信号，映射一般使用FlatternMap
 
+** 3.concat**
+    RACSignal *signalA = [RACSignal createSignal:^RACDisposable *(id<RACSubscriber> subscriber) {
+        [subscriber sendNext:@1];
+        [subscriber sendCompleted];
+        return nil;
+    }];
+    
+    RACSignal *signalB = [RACSignal createSignal:^RACDisposable *(id<RACSubscriber> subscriber) {
+        [subscriber sendNext:@2];
+        return nil;
+    }];
+    
+    // 把signalA拼接到signalB后，signalA发送完成，signalB才会被激活
+    [[signalA concat:signalB] subscribeNext:^(id  _Nullable x) {
+        
+    }];
+    
+    *  注意：
+    订阅拼接的信号，不需要单独订阅signalA，signalB,内部会自动订阅。第一个信号必须发送完成，第二个信号才会被激活
 
 ```
