@@ -1136,7 +1136,7 @@ ReactiveCocoa结合了几种编程风格：
     * rac_keyPathComponents 获取一个路径所有的部分
     * rac_keyPathByDeletingLastKeyPathComponent 删除路径最后一部分
     * rac_keyPathByDeletingFirstKeyPathComponent 删除路径第一部分
-    * rac_sequence 不解释 (character)
+    * rac_sequence 信号集合 (character)
     * rac_readContentsOfURL: usedEncoding: scheduler: 比之OC多线程调用
 * 12、NSURLConnection
     * rac_sendAsynchronousRequest 发起异步请求
