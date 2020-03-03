@@ -502,6 +502,8 @@ ReactiveCocoa结合了几种编程风格：
 * rac_addObserverForName 代替通知
 * rac_textSignal：监听文本框文字改变
 * rac_liftSelector:withSignalsFromArray:Signals:当传入的Signals(信号数组)，每一个signal都至少sendNext过一次，就会去触发第一个selector参数的方法。
+*rac_liftSelector:withSignals 也是类似，它的意思是当signalA和signalB都至少sendNext过一次，接下来只要其中任意一个signal有了新的内容，相应方法就会自动被触发。
+
 
 
 *	6.1   **rac_signalForSelector**：替代代理。
@@ -739,7 +741,7 @@ ReactiveCocoa结合了几种编程风格：
 * then 用于连接两个信号，当第一个信号完成，才会连接then返回的信号。
 * merge 把多个信号合并为一个信号，任何一个信号有新值的时候就会调用
 * zipWith 把两个信号压缩成一个信号，只有当两个信号同时发出信号内容时，并且把两个信号的内容合并成一个元组，才会触发压缩流的next事件。
-* combineLatest:将多个信号合并起来，并且拿到各个信号的最新的值,必须每个合并的signal至少都有过一次sendNext，才会触发合并的信号。
+* combineLatest:将多个信号合并起来，并且拿到各个信号的最新的值,必须每个合并的signal至少都有过一次sendNext，才会触发合并的信号。combineLatest后面跟的信号集合中，每个信号都有值之后就会第一次触发，之后，任意一个信号有了新值就会触发。
 * reduce聚合:用于信号发出的内容是元组，把信号发出元组的值聚合成一个值
 * filter:过滤信号，使用它可以获取满足条件的信号.
 * ignore:忽略完某些值的信号.
