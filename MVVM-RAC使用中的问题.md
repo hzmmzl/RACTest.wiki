@@ -37,6 +37,9 @@
 ### 5、多次订阅问题
 https://www.jianshu.com/p/ea267152995b
 
+### 6、循环引用问题
+由于rac采用block，因此处理不好极容易出现循环引用
+
 来自：
 https://www.jianshu.com/p/c3b4d2906faf
 
