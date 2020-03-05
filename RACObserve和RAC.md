@@ -1,3 +1,6 @@
+RAC(TARGET, [KEYPATH, [NIL_VALUE]])：用于给某个对象的某个属性绑定
+RACObserve(self, name) ：监听某个对象的某个属性,返回的是信号。
+
 1.RACObserve可以用来观察一个NSMutableDictionary的setValue和remove吗?
 
 可以
